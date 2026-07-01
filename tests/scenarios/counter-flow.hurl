@@ -54,10 +54,12 @@ GET http://localhost:8080/queries/counter-view
 retry: 10
 retry-interval: 200
 
+# The query endpoint returns a paginated envelope: {items:[…], total, hasMore}.
+# Address the rows through `.items` (a bare `$[?…]` matches nothing → filter error).
 HTTP 200
 [Asserts]
-jsonpath "$[?(@.counterId == '{{counter_id}}')].value" nth 0 == 1
-jsonpath "$[?(@.counterId == '{{counter_id}}')].label" nth 0 == "downloads"
+jsonpath "$.items[?(@.counterId == '{{counter_id}}')].value" nth 0 == 1
+jsonpath "$.items[?(@.counterId == '{{counter_id}}')].label" nth 0 == "downloads"
 
 
 # --- 6. Validation: empty label is rejected ---------------------------------
